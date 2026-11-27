@@ -1,0 +1,15 @@
+{
+  "name": "file names that are special in JavaScript objects (__proto__) replay as ordinary files",
+  "api_round_trip": false,
+  "note": "The API refuses these names for new events, so this session cannot be sent through it. It checks that replay of an old or hand-made log treats __proto__ as an own key.",
+  "events": [
+    {"seq": 1, "type": "workspace_created", "payload": {"files": {"main.py": "print(1)\n"}}},
+    {"seq": 2, "type": "file_create", "payload": {"file": "__proto__", "content": "x = 1\n"}},
+    {"seq": 3, "type": "file_create", "payload": {"file": "a.py", "content": ""}},
+    {"seq": 4, "type": "file_delete", "payload": {"file": "a.py"}}
+  ],
+  "expected_files": {
+    "main.py": "print(1)\n",
+    "__proto__": "x = 1\n"
+  }
+}

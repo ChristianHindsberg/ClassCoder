@@ -1,0 +1,190 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Actions are pinned to commit SHAs (tag in the trailing comment).
+
+jobs:
+  api:
+    name: api (ruff + pytest on Postgres)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          # db/init/01-create-roles.sh refuses passwords shorter than 32 characters.
+          POSTGRES_PASSWORD: ci-postgres-superuser-password-0123456789
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      MODEL_PROVIDER: fake
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: api/uv.lock
+
+      - name: Create the ClassCoder database and roles
+        working-directory: .
+        env:
+          PGHOST: localhost
+          PGPASSWORD: ci-postgres-superuser-password-0123456789
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-postgres-superuser-password-0123456789
+          DB_OWNER_PASSWORD: ci-owner-password-0123456789abcdef
+          DB_APP_PASSWORD: ci-app-password-0123456789abcdefgh
+        run: bash db/init/01-create-roles.sh
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Tests
+        env:
+          MIGRATION_DATABASE_URL: postgresql+psycopg://classcoder_owner:ci-owner-password-0123456789abcdef@localhost:5432/classcoder
+          PG_APP_DATABASE_URL: postgresql+psycopg://classcoder_app:ci-app-password-0123456789abcdefgh@localhost:5432/classcoder
+        run: uv run pytest
+
+  runner:
+    name: runner (ruff + pytest with Docker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: runner
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: runner/uv.lock
+
+      - name: Build the sandbox image
+        run: docker build -t classcoder-sandbox:latest sandbox
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Tests
+        env:
+          SANDBOX_IMAGE: classcoder-sandbox:latest
+        run: uv run pytest
+
+  web:
+    name: web (vitest + build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  compose-smoke:
+    name: compose smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Placeholder secrets are refused
+        run: |
+          if docker compose --env-file .env.example run --rm --no-deps config-check > check.log 2>&1; then
+            cat check.log; echo "config-check accepted the .env.example placeholders"; exit 1
+          fi
+          cat check.log
+          grep -q "refusing to start" check.log
+
+      - name: Create .env with generated secrets
+        run: |
+          sh scripts/make-env.sh
+          for name in POSTGRES_PASSWORD DB_OWNER_PASSWORD DB_APP_PASSWORD RUNNER_TOKEN; do
+            grep -Eq "^${name}=[0-9a-f]{64}$" .env || { echo "make-env did not set ${name}"; exit 1; }
+          done
+          test "$(stat -c %a .env)" = 600
+
+      - name: Build and start
+        run: docker compose up -d --build --wait --wait-timeout 600
+
+      - name: Login page is served
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://localhost:8080/ -o page.html; then break; fi
+            sleep 2
+          done
+          cat page.html
+          grep -qi "<html" page.html
+          grep -qi "ClassCoder" page.html
+
+      - name: Security headers are set
+        run: |
+          curl -fsS -D headers.txt -o /dev/null http://localhost:8080/
+          cat headers.txt
+          grep -qi "^content-security-policy: default-src 'self'" headers.txt
+          grep -qi "^x-content-type-options: nosniff" headers.txt
+          grep -qi "^x-frame-options: DENY" headers.txt
+          grep -qi "^referrer-policy: same-origin" headers.txt
+
+      - name: Health reports database and runner
+        run: |
+          for attempt in $(seq 1 60); do
+            body="$(curl -fsS http://localhost:8080/api/health || true)"
+            echo "attempt ${attempt}: ${body}"
+            if echo "${body}" | jq -e '.database == true and .runner == true' > /dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 3
+          done
+          exit 1
+
+      - name: Dump state and logs
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --no-color --timestamps
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v

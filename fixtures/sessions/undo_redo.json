@@ -1,0 +1,15 @@
+{
+  "name": "undo and redo arrive as ordinary reversing edits",
+  "events": [
+    {"seq": 1, "type": "workspace_created", "payload": {"files": {"main.py": ""}}},
+    {"seq": 2, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 0, "length": 0, "text": "total = 0\n"}]}},
+    {"seq": 3, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 10, "length": 0, "text": "for n in nums:\n"}]}},
+    {"seq": 4, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 10, "length": 15, "text": ""}]}},
+    {"seq": 5, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 10, "length": 0, "text": "for n in nums:\n"}]}},
+    {"seq": 6, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 25, "length": 0, "text": "    total += n\n"}]}},
+    {"seq": 7, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 19, "length": 4, "text": "numbers"}]}},
+    {"seq": 8, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 19, "length": 7, "text": "nums"}]}},
+    {"seq": 9, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 19, "length": 4, "text": "numbers"}]}}
+  ],
+  "expected_files": {"main.py": "total = 0\nfor n in numbers:\n    total += n\n"}
+}

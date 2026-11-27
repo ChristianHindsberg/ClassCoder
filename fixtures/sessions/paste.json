@@ -1,0 +1,15 @@
+{
+  "name": "external paste, internal copy-paste and a paste over a selection",
+  "events": [
+    {"seq": 1, "type": "workspace_created", "payload": {"files": {"main.py": "# sum\n"}}},
+    {"seq": 2, "type": "focus_lost", "payload": {}},
+    {"seq": 3, "type": "focus_gained", "payload": {}},
+    {"seq": 4, "type": "paste", "payload": {"file": "main.py", "content": "def add(a, b):\n    return a + b\n", "length": 32, "external": true}},
+    {"seq": 5, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 6, "length": 0, "text": "def add(a, b):\n    return a + b\n"}]}},
+    {"seq": 6, "type": "paste", "payload": {"file": "main.py", "content": "print(add(1, 2))\n", "length": 17, "external": false}},
+    {"seq": 7, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 38, "length": 0, "text": "print(add(1, 2))\n"}]}},
+    {"seq": 8, "type": "paste", "payload": {"file": "main.py", "content": "# add two numbers", "length": 17, "external": true}},
+    {"seq": 9, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 0, "length": 5, "text": "# add two numbers"}]}}
+  ],
+  "expected_files": {"main.py": "# add two numbers\ndef add(a, b):\n    return a + b\nprint(add(1, 2))\n"}
+}

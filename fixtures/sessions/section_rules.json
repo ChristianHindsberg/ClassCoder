@@ -1,0 +1,15 @@
+{
+  "name": "the rules in effect (in workspace_created and section_rules events) change no files",
+  "note": "section_rules is written by the server only; the API refuses it from a browser.",
+  "api_round_trip": false,
+  "events": [
+    {"seq": 1, "type": "workspace_created", "payload": {"files": {"main.py": ""}, "user_id": 7, "lab_id": 3, "course_id": 1, "section_rules": {"reason": "workspace_created", "lab_archived": false, "sections": [{"id": 11, "title": "Part 1", "position": 1, "ai_level": 0, "tutor_code_line_limit": 3, "archived": false}]}}},
+    {"seq": 2, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 0, "length": 0, "text": "print(1)\n"}]}},
+    {"seq": 3, "type": "section_rules", "payload": {"reason": "section_changed", "lab_archived": false, "sections": [{"id": 11, "title": "Part 1", "position": 1, "ai_level": 2, "tutor_code_line_limit": 5, "archived": false}]}},
+    {"seq": 4, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 6, "length": 1, "text": "2"}]}},
+    {"seq": 5, "type": "section_rules", "payload": {"reason": "lab_archived", "lab_archived": true, "sections": [{"id": 11, "title": "Part 1", "position": 1, "ai_level": 2, "tutor_code_line_limit": 5, "archived": false}]}}
+  ],
+  "expected_files": {
+    "main.py": "print(2)\n"
+  }
+}

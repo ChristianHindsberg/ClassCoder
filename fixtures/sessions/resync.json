@@ -1,0 +1,10 @@
+{
+  "name": "a resync replaces every file with the autosaved files, and editing continues from there",
+  "events": [
+    {"seq": 1, "type": "workspace_created", "payload": {"files": {"main.py": "x = 1\n"}}},
+    {"seq": 2, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 5, "length": 0, "text": "0"}]}},
+    {"seq": 3, "type": "resync", "payload": {"files": {"main.py": "x = 42\n", "extra.py": "pass\n"}, "reason": "autosave differs from event log"}},
+    {"seq": 4, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 4, "length": 2, "text": "7"}]}}
+  ],
+  "expected_files": {"main.py": "x = 7\n", "extra.py": "pass\n"}
+}

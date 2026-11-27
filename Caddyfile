@@ -1,0 +1,22 @@
+# Used only by the `caddy` service (docker compose --profile deploy).
+# Caddy obtains and renews a Let's Encrypt certificate for CLASSCODER_DOMAIN automatically;
+# the domain must point at this server and ports 80 and 443 must be reachable from the internet
+# (or use a certificate from your campus CA, see README).
+
+{$CLASSCODER_DOMAIN} {
+	encode zstd gzip
+
+	# HSTS only makes sense on HTTPS, so Caddy sets it. All other security headers
+	# (Content-Security-Policy, X-Content-Type-Options, Referrer-Policy, X-Frame-Options) are
+	# set by web/nginx.conf, so they also apply locally and are not sent twice.
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	# web (nginx) serves the app and proxies /api/ (including WebSockets) to the api.
+	# reverse_proxy passes the browser's Host header through unchanged and sets
+	# X-Forwarded-For (the client address) and X-Forwarded-Proto https; nginx trusts these
+	# only from Caddy's fixed address 172.30.80.10.
+	reverse_proxy web:80
+}

@@ -1,0 +1,16 @@
+{
+  "name": "plain typing with a typo fixed by backspace",
+  "events": [
+    {"seq": 1, "type": "workspace_created", "payload": {"files": {"main.py": ""}}},
+    {"seq": 2, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 0, "length": 0, "text": "p"}]}},
+    {"seq": 3, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 1, "length": 0, "text": "r"}]}},
+    {"seq": 4, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 2, "length": 0, "text": "int"}]}},
+    {"seq": 5, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 5, "length": 0, "text": "()"}]}},
+    {"seq": 6, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 6, "length": 0, "text": "\"hi\""}]}},
+    {"seq": 7, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 11, "length": 0, "text": "\n"}]}},
+    {"seq": 8, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 12, "length": 0, "text": "x"}]}},
+    {"seq": 9, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 12, "length": 1, "text": ""}]}},
+    {"seq": 10, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 12, "length": 0, "text": "print(1 + 2)\n"}]}}
+  ],
+  "expected_files": {"main.py": "print(\"hi\")\nprint(1 + 2)\n"}
+}

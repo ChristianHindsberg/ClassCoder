@@ -1,0 +1,364 @@
+{
+  "format": "classcoder-replay-bundle",
+  "version": 1,
+  "exported_at": "2026-11-20T15:00:00.000000Z",
+  "course": {
+    "id": 1,
+    "name": "Intro Python",
+    "term": "Fall 2026"
+  },
+  "lab": {
+    "id": 1,
+    "title": "Lab 1: Input"
+  },
+  "student": {
+    "id": 2,
+    "name": "Test Student",
+    "email": "student@example.edu"
+  },
+  "workspace_id": 1,
+  "sections": [
+    {
+      "id": 1,
+      "title": "Part 1",
+      "position": 1,
+      "ai_level": 1,
+      "level_name": "Assigned materials",
+      "tutor_code_line_limit": 3,
+      "archived": false
+    },
+    {
+      "id": 2,
+      "title": "Part 2",
+      "position": 2,
+      "ai_level": 2,
+      "level_name": "Course tutor",
+      "tutor_code_line_limit": 3,
+      "archived": false
+    }
+  ],
+  "rules_history": [
+    {
+      "seq": 1,
+      "server_ts": "2026-11-20T14:00:00.000000Z",
+      "reason": "workspace_created",
+      "lab_archived": false,
+      "sections": [
+        {
+          "id": 1,
+          "title": "Part 1",
+          "position": 1,
+          "ai_level": 1,
+          "tutor_code_line_limit": 3,
+          "archived": false,
+          "level_name": "Assigned materials"
+        },
+        {
+          "id": 2,
+          "title": "Part 2",
+          "position": 2,
+          "ai_level": 2,
+          "tutor_code_line_limit": 3,
+          "archived": false,
+          "level_name": "Course tutor"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "workspace_id": 1,
+      "seq": 1,
+      "section_id": 1,
+      "client_ts": null,
+      "server_ts": "2026-11-20T14:00:00.000000Z",
+      "type": "workspace_created",
+      "payload": {
+        "files": {
+          "main.py": ""
+        },
+        "section_rules": {
+          "reason": "workspace_created",
+          "lab_archived": false,
+          "sections": [
+            {
+              "id": 1,
+              "title": "Part 1",
+              "position": 1,
+              "ai_level": 1,
+              "tutor_code_line_limit": 3,
+              "archived": false
+            },
+            {
+              "id": 2,
+              "title": "Part 2",
+              "position": 2,
+              "ai_level": 2,
+              "tutor_code_line_limit": 3,
+              "archived": false
+            }
+          ]
+        }
+      },
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "hash": "c36fc6ed3f423c13f098db7ed65339b363ddfb5992365b1c4e571c0fe321d090"
+    },
+    {
+      "workspace_id": 1,
+      "seq": 2,
+      "section_id": 1,
+      "client_ts": 1763647202000,
+      "server_ts": "2026-11-20T14:00:02.000000Z",
+      "type": "edit",
+      "payload": {
+        "file": "main.py",
+        "changes": [
+          {
+            "offset": 0,
+            "length": 0,
+            "text": "x = int(input())\n"
+          }
+        ]
+      },
+      "prev_hash": "c36fc6ed3f423c13f098db7ed65339b363ddfb5992365b1c4e571c0fe321d090",
+      "hash": "79cc1fb04593692770e7c760fc331dc9318b5a47b4fceea0a756c6ac0265d5a5"
+    },
+    {
+      "workspace_id": 1,
+      "seq": 3,
+      "section_id": 1,
+      "client_ts": 1763647204000,
+      "server_ts": "2026-11-20T14:00:04.000000Z",
+      "type": "edit",
+      "payload": {
+        "file": "main.py",
+        "changes": [
+          {
+            "offset": 17,
+            "length": 0,
+            "text": "print(x * 2)\n"
+          },
+          {
+            "offset": 0,
+            "length": 1,
+            "text": "n"
+          }
+        ]
+      },
+      "prev_hash": "79cc1fb04593692770e7c760fc331dc9318b5a47b4fceea0a756c6ac0265d5a5",
+      "hash": "bd7cdaee52a5ad909f26e60e140e881cc6e11d2c3b9ede88a72a2c522c07bc33"
+    },
+    {
+      "workspace_id": 1,
+      "seq": 4,
+      "section_id": 1,
+      "client_ts": 1763647205000,
+      "server_ts": "2026-11-20T14:00:05.000000Z",
+      "type": "edit",
+      "payload": {
+        "file": "main.py",
+        "changes": [
+          {
+            "offset": 23,
+            "length": 1,
+            "text": "n"
+          }
+        ]
+      },
+      "prev_hash": "bd7cdaee52a5ad909f26e60e140e881cc6e11d2c3b9ede88a72a2c522c07bc33",
+      "hash": "bffafee79f42b36cf9b51e43d785767af7493260c47ef8286a7a8a721f13bb84"
+    },
+    {
+      "workspace_id": 1,
+      "seq": 5,
+      "section_id": 1,
+      "client_ts": null,
+      "server_ts": "2026-11-20T14:00:09.000000Z",
+      "type": "run",
+      "payload": {
+        "run_id": 1,
+        "entry": "main.py",
+        "files": {
+          "main.py": "n = int(input())\nprint(n * 2)\n"
+        },
+        "stdin": "21\n",
+        "stdout": "42\n",
+        "stderr": "",
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 120
+      },
+      "prev_hash": "bffafee79f42b36cf9b51e43d785767af7493260c47ef8286a7a8a721f13bb84",
+      "hash": "34d9e9d8d4efd9a64bac0bf4ea60172aa830faf4e99ed47634d6fa895fcf3a6e"
+    },
+    {
+      "workspace_id": 1,
+      "seq": 6,
+      "section_id": 1,
+      "client_ts": null,
+      "server_ts": "2026-11-20T14:00:12.000000Z",
+      "type": "focus_lost",
+      "payload": {},
+      "prev_hash": "34d9e9d8d4efd9a64bac0bf4ea60172aa830faf4e99ed47634d6fa895fcf3a6e",
+      "hash": "f4ffe506b9466d680d1cab6263a69fb57ca8617b114af6a3e6728c68f946d911"
+    },
+    {
+      "workspace_id": 1,
+      "seq": 7,
+      "section_id": 1,
+      "client_ts": null,
+      "server_ts": "2026-11-20T14:00:40.000000Z",
+      "type": "focus_gained",
+      "payload": {},
+      "prev_hash": "f4ffe506b9466d680d1cab6263a69fb57ca8617b114af6a3e6728c68f946d911",
+      "hash": "9adebd0340ce16b789f020153c532c5690ed4b248d82076953c9188bb03d9c82"
+    },
+    {
+      "workspace_id": 1,
+      "seq": 8,
+      "section_id": 2,
+      "client_ts": null,
+      "server_ts": "2026-11-20T14:00:41.000000Z",
+      "type": "section_switch",
+      "payload": {
+        "from": 1,
+        "to": 2
+      },
+      "prev_hash": "9adebd0340ce16b789f020153c532c5690ed4b248d82076953c9188bb03d9c82",
+      "hash": "5d7e91377f64483769386ce4d97b3fa2131eae400624db7e90e2464d4b03c155"
+    },
+    {
+      "workspace_id": 1,
+      "seq": 9,
+      "section_id": 2,
+      "client_ts": null,
+      "server_ts": "2026-11-20T14:00:43.000000Z",
+      "type": "file_create",
+      "payload": {
+        "file": "stats.py",
+        "content": ""
+      },
+      "prev_hash": "5d7e91377f64483769386ce4d97b3fa2131eae400624db7e90e2464d4b03c155",
+      "hash": "a9ac177cc6c637c543af7539b1e3d0e12b6da9262b01623130f85768e701a0d2"
+    },
+    {
+      "workspace_id": 1,
+      "seq": 10,
+      "section_id": 2,
+      "client_ts": 1763647245000,
+      "server_ts": "2026-11-20T14:00:45.000000Z",
+      "type": "paste",
+      "payload": {
+        "file": "stats.py",
+        "content": "def mean(xs):\n\treturn 0\n",
+        "length": 67,
+        "external": true
+      },
+      "prev_hash": "a9ac177cc6c637c543af7539b1e3d0e12b6da9262b01623130f85768e701a0d2",
+      "hash": "2c3aed49534afe0e2ba8a3a5da8e8485703b315da6b2b21c20738c4ac9bfcc99"
+    },
+    {
+      "workspace_id": 1,
+      "seq": 11,
+      "section_id": 2,
+      "client_ts": 1763647245001,
+      "server_ts": "2026-11-20T14:00:45.000000Z",
+      "type": "edit",
+      "payload": {
+        "file": "stats.py",
+        "changes": [
+          {
+            "offset": 0,
+            "length": 0,
+            "text": "def mean(xs):\n\treturn sum(xs) / len(xs)  # \"quotes\" \\ backslash 🎉\n"
+          }
+        ]
+      },
+      "prev_hash": "2c3aed49534afe0e2ba8a3a5da8e8485703b315da6b2b21c20738c4ac9bfcc99",
+      "hash": "e26781f8c8c1f4eb6ac24ea332d59f6fb81d7117c0fcf2db5131c646de1d174d"
+    },
+    {
+      "workspace_id": 1,
+      "seq": 12,
+      "section_id": 2,
+      "client_ts": null,
+      "server_ts": "2026-11-20T14:00:50.000000Z",
+      "type": "tutor_question",
+      "payload": {
+        "message_id": 1,
+        "question": "what does len() do? café   \u001f"
+      },
+      "prev_hash": "e26781f8c8c1f4eb6ac24ea332d59f6fb81d7117c0fcf2db5131c646de1d174d",
+      "hash": "555af4c2873c1f799095c94ba478bca6adc4f2a16ace21e1e62185ac3c0a1dee"
+    },
+    {
+      "workspace_id": 1,
+      "seq": 13,
+      "section_id": 2,
+      "client_ts": null,
+      "server_ts": "2026-11-20T14:00:51.000000Z",
+      "type": "tutor_answer",
+      "payload": {
+        "message_id": 1,
+        "status": "answered",
+        "answer": "len(xs) counts the items in xs [S1]",
+        "citations": [
+          {
+            "source": "S1",
+            "material_id": 1,
+            "filename": "lecture-3.pdf",
+            "page": 4,
+            "chunk_id": 9
+          }
+        ],
+        "code_lines_removed": 0
+      },
+      "prev_hash": "555af4c2873c1f799095c94ba478bca6adc4f2a16ace21e1e62185ac3c0a1dee",
+      "hash": "391fd4d5f35ebf9baa47451240e19fd185f14715e4fadba57ce67e8a8e6c3572"
+    }
+  ],
+  "event_count": 13,
+  "chain_head": "391fd4d5f35ebf9baa47451240e19fd185f14715e4fadba57ce67e8a8e6c3572",
+  "final_files": {
+    "main.py": "n = int(input())\nprint(n * 2)\n",
+    "stats.py": "def mean(xs):\n\treturn sum(xs) / len(xs)  # \"quotes\" \\ backslash 🎉\n"
+  },
+  "replay_ok": true,
+  "replay_error": null,
+  "summary": {
+    "total": {
+      "active_seconds": 23,
+      "runs": 1,
+      "test_runs": 0,
+      "pastes": 1,
+      "paste_chars": 67,
+      "ai_questions": 1,
+      "material_views": 0
+    },
+    "sections": [
+      {
+        "section_id": 1,
+        "active_seconds": 13,
+        "runs": 1,
+        "test_runs": 0,
+        "pastes": 0,
+        "paste_chars": 0,
+        "ai_questions": 0,
+        "material_views": 0
+      },
+      {
+        "section_id": 2,
+        "active_seconds": 10,
+        "runs": 0,
+        "test_runs": 0,
+        "pastes": 1,
+        "paste_chars": 67,
+        "ai_questions": 1,
+        "material_views": 0
+      }
+    ]
+  },
+  "note": "A replay is evidence of how the code was written, not proof. It shows facts; people judge.",
+  "key_id": "0bfbe028edaa4a43",
+  "signature": "SY/fYFfhNOa68HvyL/YTlnDJHmYPj12ZgABKIjRNMtgYbzvwnRSWGM4o5LPwrvx+4xsu5r3mesfBhOI6v31ODA=="
+}

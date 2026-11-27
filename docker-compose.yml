@@ -1,0 +1,223 @@
+# ClassCoder: web, api, db and runner (plus caddy under the "deploy" profile).
+# Create .env first with scripts/make-env.sh (or scripts/make-env.ps1 on Windows). Compose
+# refuses to start without the secrets, and the config-check service refuses placeholder or
+# short (< 32 characters) ones.
+#
+# Networks (who can reach whom):
+#   frontend  web, api, caddy        the only network with outside access; web is published here
+#   database  api, db                internal: no outside access, db unreachable from web
+#   sandbox   api, runner            internal: runner unreachable from web and has no outside access
+# Only web (and caddy in the deploy profile) publish ports on the host.
+# "internal" does not hide a network from the Docker host itself: local users on the host can
+# reach db and runner. Postgres therefore refuses the host's gateway address (db/pg_hba.conf),
+# the runner requires RUNNER_TOKEN, and the server should have no untrusted shell users.
+
+name: classcoder
+
+x-hardening: &hardening
+  security_opt:
+    - no-new-privileges:true
+  restart: unless-stopped
+
+services:
+  # One-shot check that the secrets in .env are not placeholders and are long enough
+  # (scripts/check-config.sh). db, runner and api wait for it to exit successfully.
+  config-check:
+    image: busybox:stable
+    command: ["sh", "/check-config.sh"]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (run scripts/make-env.sh)}
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:?Set DB_OWNER_PASSWORD in .env (run scripts/make-env.sh)}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD in .env (run scripts/make-env.sh)}
+      RUNNER_TOKEN: ${RUNNER_TOKEN:?Set RUNNER_TOKEN in .env (run scripts/make-env.sh)}
+    volumes:
+      - ./scripts/check-config.sh:/check-config.sh:ro
+    network_mode: none
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    cap_drop: [ALL]
+    restart: "no"
+
+  db:
+    <<: *hardening
+    image: pgvector/pgvector:pg16
+    # Our own pg_hba.conf: the ClassCoder roles may log in only from the database network
+    # (not from the Docker host's gateway address), postgres only on the local socket.
+    command: ["postgres", "-c", "hba_file=/etc/postgresql/pg_hba.conf"]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:?Set DB_OWNER_PASSWORD in .env (see .env.example)}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD in .env (see .env.example)}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - ./db/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+    networks:
+      - database
+    depends_on:
+      config-check:
+        condition: service_completed_successfully
+    healthcheck:
+      # -h 127.0.0.1: during first-run init Postgres listens on the unix socket only,
+      # so this stays unhealthy until the init script has finished.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "classcoder"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  # Builds the image the runner starts for every student run, tagged classcoder-sandbox:latest.
+  # The container itself exits at once; the runner waits for it so the image exists first.
+  sandbox-image:
+    build: ./runner/sandbox
+    image: classcoder-sandbox:latest
+    # The image has an ENTRYPOINT (bootstrap.py); override it so nothing runs.
+    entrypoint: ["python", "-c", "pass"]
+    network_mode: none
+    restart: "no"
+
+  runner:
+    <<: *hardening
+    build: ./runner
+    # The runner process runs as root inside its container (it needs the Docker socket, which
+    # is root-equivalent anyway). Its own filesystem is read-only (it writes nothing, not even
+    # /tmp, so it needs no tmpfs) and it holds no capabilities.
+    read_only: true
+    cap_drop: [ALL]
+    environment:
+      RUNNER_TOKEN: ${RUNNER_TOKEN:?Set RUNNER_TOKEN in .env (see .env.example)}
+      SANDBOX_IMAGE: classcoder-sandbox:latest
+      # Small servers: CPU cores minus one (see README).
+      MAX_CONCURRENT_RUNS: ${MAX_CONCURRENT_RUNS:-8}
+    volumes:
+      # Root-equivalent access to the host's Docker daemon. The runner is therefore kept on
+      # an internal network that only the api can reach, and it checks RUNNER_TOKEN.
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - sandbox
+    depends_on:
+      config-check:
+        condition: service_completed_successfully
+      sandbox-image:
+        condition: service_completed_successfully
+
+  api:
+    <<: *hardening
+    build: ./api
+    environment:
+      DATABASE_URL: postgresql+psycopg://classcoder_app:${DB_APP_PASSWORD:?Set DB_APP_PASSWORD in .env}@db:5432/classcoder
+      MIGRATION_DATABASE_URL: postgresql+psycopg://classcoder_owner:${DB_OWNER_PASSWORD:?Set DB_OWNER_PASSWORD in .env}@db:5432/classcoder
+      APP_DB_ROLE: classcoder_app
+      DATA_DIR: /data
+      RUNNER_URL: ws://runner:8001
+      RUNNER_TOKEN: ${RUNNER_TOKEN:?Set RUNNER_TOKEN in .env}
+      EMBEDDER: ${EMBEDDER:-fastembed}
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-fake}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # Secure (HTTPS-only, __Host- prefixed) session cookies unless .env says otherwise;
+      # the local quick start's .env sets false because http://localhost has no HTTPS.
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    volumes:
+      # Uploaded materials and the Ed25519 export signing key. Back this up.
+      - api_data:/data
+    networks:
+      - frontend
+      - database
+      - sandbox
+    depends_on:
+      config-check:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      runner:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5)"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+
+  web:
+    <<: *hardening
+    build: ./web
+    # nginx with a read-only filesystem: only its cache, pid and temp directories are writable.
+    # The master process needs CHOWN/SETUID/SETGID to hand its temp dirs and workers to the nginx
+    # user; port 80 needs no capability (Docker lets containers bind low ports).
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID]
+    tmpfs:
+      - /var/cache/nginx:size=64m
+      - /var/run:size=1m
+      - /tmp:size=16m
+    ports:
+      # Defaults to localhost only. Set WEB_PUBLISH=0.0.0.0:8080 to open it to the network
+      # without Caddy (plain HTTP; not recommended beyond a trusted lab network).
+      - "${WEB_PUBLISH:-127.0.0.1:8080}:80"
+    networks:
+      - frontend
+    depends_on:
+      # nginx resolves "api" per request, so web can start before the api is ready.
+      api:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  caddy:
+    <<: *hardening
+    image: caddy:2-alpine
+    profiles: ["deploy"]
+    environment:
+      # Checked at start-up below: compose interpolates every service, even ones whose
+      # profile is off, so a ${VAR:?} here would break plain `docker compose up`.
+      CLASSCODER_DOMAIN: ${CLASSCODER_DOMAIN:-}
+    command:
+      - sh
+      - -c
+      - >-
+        if [ -z "$$CLASSCODER_DOMAIN" ]; then
+        echo "Set CLASSCODER_DOMAIN in .env to use the deploy profile." >&2; exit 1; fi;
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      frontend:
+        # Fixed: web/nginx.conf trusts X-Forwarded-For and X-Forwarded-Proto only from here.
+        ipv4_address: 172.30.80.10
+    depends_on:
+      - web
+
+# Fixed subnets: web/nginx.conf refers to Caddy's address on frontend, and db/pg_hba.conf to the
+# database subnet and its gateway. If these clash with a network on your campus, change them
+# here and in those two files.
+networks:
+  frontend:
+    ipam:
+      config:
+        - subnet: 172.30.80.0/24
+          gateway: 172.30.80.1
+  database:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.81.0/24
+          gateway: 172.30.81.1
+  sandbox:
+    internal: true
+
+volumes:
+  db_data: {}
+  api_data: {}
+  caddy_data: {}
+  caddy_config: {}

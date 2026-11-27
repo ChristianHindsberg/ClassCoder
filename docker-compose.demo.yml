@@ -1,0 +1,89 @@
+# ClassCoder demo mode: ready-made demo accounts with one-click logins, for testing and demos only.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.demo.yml up --build -d
+#   open http://localhost:8081
+#
+# Reset (wipes the demo data only):
+#   docker compose -f docker-compose.yml -f docker-compose.demo.yml down -v
+#
+# It is a separate Compose project ("classcoder-demo") with its own volumes, networks and port, so it
+# never touches the normal stack's data and can run next to it. It reads the secrets from the same
+# .env (scripts/make-env.sh), which it does not change.
+#
+# Demo logins skip the password. config-check (scripts/check-config.sh) and the api (app/demo.py)
+# refuse to start demo mode unless COOKIE_SECURE=false, CLASSCODER_DOMAIN is empty, the deploy
+# profile is off and DEMO_WEB_PUBLISH is bound to the local machine. Caddy is disabled here.
+# Never put the demo behind a reverse proxy or a tunnel (ngrok and the like): demo logins refuse
+# requests that carry proxy headers or do not come straight from this machine.
+#
+# The tutor uses the fake provider, so a demo costs nothing. To demo the real Claude tutor, start
+# it with DEMO_MODEL_PROVIDER=claude (it then uses ANTHROPIC_API_KEY from .env).
+
+name: classcoder-demo
+
+services:
+  config-check:
+    environment:
+      DEMO_MODE: "true"
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      CLASSCODER_DOMAIN: ${CLASSCODER_DOMAIN:-}
+      COMPOSE_PROFILES: ${COMPOSE_PROFILES:-}
+      DEMO_WEB_PUBLISH: ${DEMO_WEB_PUBLISH:-127.0.0.1:8081}
+
+  db:
+    # Same rules as db/pg_hba.conf, for this project's database subnet (below).
+    command: ["postgres", "-c", "hba_file=/etc/postgresql/pg_hba.demo.conf"]
+    configs:
+      - source: demo_pg_hba
+        target: /etc/postgresql/pg_hba.demo.conf
+
+  api:
+    environment:
+      DEMO_MODE: "true"
+      MODEL_PROVIDER: ${DEMO_MODEL_PROVIDER:-fake}
+      # Passed so the api itself refuses demo mode with the deploy profile's domain or a bind
+      # address off this machine (config-check can be skipped with --no-deps; this cannot).
+      CLASSCODER_DOMAIN: ${CLASSCODER_DOMAIN:-}
+      DEMO_WEB_PUBLISH: ${DEMO_WEB_PUBLISH:-127.0.0.1:8081}
+      # The frontend gateway below: the host's own browser reaches nginx from this address.
+      DEMO_ALLOWED_CLIENTS: 172.30.90.1
+
+  web:
+    ports: !override
+      - "${DEMO_WEB_PUBLISH:-127.0.0.1:8081}:80"
+    volumes:
+      # Passes the client's own forwarding headers on, so demo logins can refuse proxied requests.
+      - ./web/demo-nginx-headers.conf:/etc/nginx/demo-headers/demo.conf:ro
+
+  # Never put demo mode behind HTTPS on a public name.
+  caddy:
+    command: ["sh", "-c", "echo 'Caddy (the deploy profile) is disabled in demo mode.' >&2; exit 1"]
+    restart: "no"
+    ports: !reset []
+
+# Different subnets from docker-compose.yml, so both stacks can run on one Docker host. Nothing sits
+# at Caddy's address (172.30.80.10) here, so nginx trusts no forwarded headers.
+networks:
+  frontend:
+    ipam: !override
+      config:
+        - subnet: 172.30.90.0/24
+          gateway: 172.30.90.1
+  database:
+    internal: true
+    ipam: !override
+      config:
+        - subnet: 172.30.91.0/24
+          gateway: 172.30.91.1
+
+configs:
+  demo_pg_hba:
+    content: |
+      # Demo copy of db/pg_hba.conf for the demo database subnet 172.30.91.0/24.
+      local    all         all                                                  trust
+      host     all         all                               127.0.0.1/32       scram-sha-256
+      host     all         all                               ::1/128            scram-sha-256
+      host     all         all                               172.30.91.1/32     reject
+      host     classcoder  classcoder_owner,classcoder_app   172.30.91.0/24     scram-sha-256
+      host     all         all                               0.0.0.0/0          reject
+      host     all         all                               ::/0               reject

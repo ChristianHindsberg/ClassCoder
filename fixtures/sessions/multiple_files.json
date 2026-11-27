@@ -1,0 +1,14 @@
+{
+  "name": "edits interleaved across two files, with non-file events in between",
+  "events": [
+    {"seq": 1, "type": "workspace_created", "payload": {"files": {"main.py": "", "utils.py": ""}}},
+    {"seq": 2, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 0, "length": 0, "text": "from utils import double\n"}]}},
+    {"seq": 3, "type": "edit", "payload": {"file": "utils.py", "changes": [{"offset": 0, "length": 0, "text": "def double(x):\n"}]}},
+    {"seq": 4, "type": "edit", "payload": {"file": "utils.py", "changes": [{"offset": 15, "length": 0, "text": "    return x * 2\n"}]}},
+    {"seq": 5, "type": "section_switch", "payload": {"to": 2}},
+    {"seq": 6, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 25, "length": 0, "text": "print(double(21))\n"}]}},
+    {"seq": 7, "type": "run", "payload": {"entry": "main.py", "files": {"main.py": "stale", "utils.py": "stale"}, "stdout": "42\n", "exit_code": 0}},
+    {"seq": 8, "type": "edit", "payload": {"file": "utils.py", "changes": [{"offset": 26, "length": 5, "text": "2 * x"}]}}
+  ],
+  "expected_files": {"main.py": "from utils import double\nprint(double(21))\n", "utils.py": "def double(x):\n    return 2 * x\n"}
+}

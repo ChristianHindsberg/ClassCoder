@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Node / frontend
+node_modules/
+web/dist/
+*.tsbuildinfo
+npm-debug.log*
+
+# Secrets and local data
+.env
+.env.*
+!.env.example
+*.pem
+data/
+dev.db
+*.log
+
+# Local test and browser-test output
+coverage/
+test-results/
+playwright-report/
+
+# Release prep notes (not for publishing)
+RELEASE_NOTES_FOR_CHRISTIAN.md

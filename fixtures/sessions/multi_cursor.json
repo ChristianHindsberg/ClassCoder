@@ -1,0 +1,22 @@
+{
+  "name": "multi-cursor: several changes in one event, offsets refer to the text before the event",
+  "events": [
+    {"seq": 1, "type": "workspace_created", "payload": {"files": {"main.py": "a = 1\nb = 2\nc = 3\n"}}},
+    {"seq": 2, "type": "edit", "payload": {"file": "main.py", "changes": [
+      {"offset": 12, "length": 0, "text": "x_"},
+      {"offset": 6, "length": 0, "text": "x_"},
+      {"offset": 0, "length": 0, "text": "x_"}
+    ]}},
+    {"seq": 3, "type": "edit", "payload": {"file": "main.py", "changes": [
+      {"offset": 6, "length": 1, "text": "10"},
+      {"offset": 14, "length": 1, "text": "20"},
+      {"offset": 22, "length": 1, "text": "30"}
+    ]}},
+    {"seq": 4, "type": "edit", "payload": {"file": "main.py", "changes": [
+      {"offset": 0, "length": 2, "text": ""},
+      {"offset": 9, "length": 2, "text": ""},
+      {"offset": 18, "length": 2, "text": ""}
+    ]}}
+  ],
+  "expected_files": {"main.py": "a = 10\nb = 20\nc = 30\n"}
+}

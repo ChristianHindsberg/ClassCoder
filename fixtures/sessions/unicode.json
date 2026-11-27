@@ -1,0 +1,15 @@
+{
+  "name": "unicode: accented letters, emoji (2 UTF-16 units), a ZWJ emoji (5 units), CJK",
+  "events": [
+    {"seq": 1, "type": "workspace_created", "payload": {"files": {"main.py": ""}}},
+    {"seq": 2, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 0, "length": 0, "text": "# café\n"}]}},
+    {"seq": 3, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 7, "length": 0, "text": "print(\"🎉\")\n"}]}},
+    {"seq": 4, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 16, "length": 0, "text": " ok"}]}},
+    {"seq": 5, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 5, "length": 1, "text": "é"}]}},
+    {"seq": 6, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 15, "length": 2, "text": "🐍"}]}},
+    {"seq": 7, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 23, "length": 0, "text": "x = \"👩‍💻\"\n"}]}},
+    {"seq": 8, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 28, "length": 5, "text": ""}]}},
+    {"seq": 9, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 30, "length": 0, "text": "# señor ü 日本\n"}]}}
+  ],
+  "expected_files": {"main.py": "# café\nprint(\"🐍 ok\")\nx = \"\"\n# señor ü 日本\n"}
+}

@@ -1,0 +1,294 @@
+{
+  "format": "classcoder-replay-bundle",
+  "version": 1,
+  "exported_at": "2026-11-20T15:00:00.000000Z",
+  "course": {
+    "id": 1,
+    "name": "Intro Python",
+    "term": "Fall 2026"
+  },
+  "lab": {
+    "id": 1,
+    "title": "Lab 1: Input"
+  },
+  "student": {
+    "id": 2,
+    "name": "Test Student",
+    "email": "student@example.edu"
+  },
+  "workspace_id": 1,
+  "events": [
+    {
+      "workspace_id": 1,
+      "seq": 1,
+      "section_id": 1,
+      "client_ts": null,
+      "server_ts": "2026-11-20T14:00:00.000000Z",
+      "type": "workspace_created",
+      "payload": {
+        "files": {
+          "main.py": ""
+        }
+      },
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "hash": "b300f2b3bca74000a11016a452c7063120e828246ac072ff849cf3f1104dba5d"
+    },
+    {
+      "workspace_id": 1,
+      "seq": 2,
+      "section_id": 1,
+      "client_ts": 1763647202000,
+      "server_ts": "2026-11-20T14:00:02.000000Z",
+      "type": "edit",
+      "payload": {
+        "file": "main.py",
+        "changes": [
+          {
+            "offset": 0,
+            "length": 0,
+            "text": "x = int(input())\n"
+          }
+        ]
+      },
+      "prev_hash": "b300f2b3bca74000a11016a452c7063120e828246ac072ff849cf3f1104dba5d",
+      "hash": "8a135ce2a9b4ed3cbf7a1d12707a82cd123bcc2603ecf39abb837990d77c806f"
+    },
+    {
+      "workspace_id": 1,
+      "seq": 3,
+      "section_id": 1,
+      "client_ts": 1763647204000,
+      "server_ts": "2026-11-20T14:00:04.000000Z",
+      "type": "edit",
+      "payload": {
+        "file": "main.py",
+        "changes": [
+          {
+            "offset": 17,
+            "length": 0,
+            "text": "print(x * 2)\n"
+          },
+          {
+            "offset": 0,
+            "length": 1,
+            "text": "n"
+          }
+        ]
+      },
+      "prev_hash": "8a135ce2a9b4ed3cbf7a1d12707a82cd123bcc2603ecf39abb837990d77c806f",
+      "hash": "cea4c688173d68af214402109bb61691d295cb9f2b205c2dcc1572b98128e2c3"
+    },
+    {
+      "workspace_id": 1,
+      "seq": 4,
+      "section_id": 1,
+      "client_ts": 1763647205000,
+      "server_ts": "2026-11-20T14:00:05.000000Z",
+      "type": "edit",
+      "payload": {
+        "file": "main.py",
+        "changes": [
+          {
+            "offset": 23,
+            "length": 1,
+            "text": "n"
+          }
+        ]
+      },
+      "prev_hash": "cea4c688173d68af214402109bb61691d295cb9f2b205c2dcc1572b98128e2c3",
+      "hash": "43762d2c4ee5f0da580c165df25dffda726deb8815f60ccdc284d52cf0b76f03"
+    },
+    {
+      "workspace_id": 1,
+      "seq": 5,
+      "section_id": 1,
+      "client_ts": null,
+      "server_ts": "2026-11-20T14:00:09.000000Z",
+      "type": "run",
+      "payload": {
+        "run_id": 1,
+        "entry": "main.py",
+        "files": {
+          "main.py": "n = int(input())\nprint(n * 2)\n"
+        },
+        "stdin": "21\n",
+        "stdout": "42\n",
+        "stderr": "",
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 120
+      },
+      "prev_hash": "43762d2c4ee5f0da580c165df25dffda726deb8815f60ccdc284d52cf0b76f03",
+      "hash": "9a1359bffc8ab4e91c16132e9f6ceb1e12fb81594280c23164cbd2a2cba6fde1"
+    },
+    {
+      "workspace_id": 1,
+      "seq": 6,
+      "section_id": 1,
+      "client_ts": null,
+      "server_ts": "2026-11-20T14:00:12.000000Z",
+      "type": "focus_lost",
+      "payload": {},
+      "prev_hash": "9a1359bffc8ab4e91c16132e9f6ceb1e12fb81594280c23164cbd2a2cba6fde1",
+      "hash": "21534af3f634cce510cf1a4db2ff8a7bff618a5e5f72f3fdb8db399097c304fb"
+    },
+    {
+      "workspace_id": 1,
+      "seq": 7,
+      "section_id": 1,
+      "client_ts": null,
+      "server_ts": "2026-11-20T14:00:40.000000Z",
+      "type": "focus_gained",
+      "payload": {},
+      "prev_hash": "21534af3f634cce510cf1a4db2ff8a7bff618a5e5f72f3fdb8db399097c304fb",
+      "hash": "24577167973b084643660b852253a846aa391bdde3379fee17b85e353645a97b"
+    },
+    {
+      "workspace_id": 1,
+      "seq": 8,
+      "section_id": 2,
+      "client_ts": null,
+      "server_ts": "2026-11-20T14:00:41.000000Z",
+      "type": "section_switch",
+      "payload": {
+        "from": 1,
+        "to": 2
+      },
+      "prev_hash": "24577167973b084643660b852253a846aa391bdde3379fee17b85e353645a97b",
+      "hash": "c66cab94d49edef28dfadbce10b59b08c24ef270ef6dc6ba2d8d0ced3da18474"
+    },
+    {
+      "workspace_id": 1,
+      "seq": 9,
+      "section_id": 2,
+      "client_ts": null,
+      "server_ts": "2026-11-20T14:00:43.000000Z",
+      "type": "file_create",
+      "payload": {
+        "file": "stats.py",
+        "content": ""
+      },
+      "prev_hash": "c66cab94d49edef28dfadbce10b59b08c24ef270ef6dc6ba2d8d0ced3da18474",
+      "hash": "30fe121e94c196accf860bb87e341e4856569f5a6a1687469172898893b14197"
+    },
+    {
+      "workspace_id": 1,
+      "seq": 10,
+      "section_id": 2,
+      "client_ts": 1763647245000,
+      "server_ts": "2026-11-20T14:00:45.000000Z",
+      "type": "paste",
+      "payload": {
+        "file": "stats.py",
+        "content": "def mean(xs):\n\treturn sum(xs) / len(xs)  # \"quotes\" \\ backslash 🎉\n",
+        "length": 67,
+        "external": true
+      },
+      "prev_hash": "30fe121e94c196accf860bb87e341e4856569f5a6a1687469172898893b14197",
+      "hash": "346f16a1d5aaf9ffb96fa6542145da320ae3f900b229547e94f07276b16317e3"
+    },
+    {
+      "workspace_id": 1,
+      "seq": 11,
+      "section_id": 2,
+      "client_ts": 1763647245001,
+      "server_ts": "2026-11-20T14:00:45.000000Z",
+      "type": "edit",
+      "payload": {
+        "file": "stats.py",
+        "changes": [
+          {
+            "offset": 0,
+            "length": 0,
+            "text": "def mean(xs):\n\treturn sum(xs) / len(xs)  # \"quotes\" \\ backslash 🎉\n"
+          }
+        ]
+      },
+      "prev_hash": "346f16a1d5aaf9ffb96fa6542145da320ae3f900b229547e94f07276b16317e3",
+      "hash": "839a65187b0c29fc3f0331f4086e9d323f2545ed164f8aeae17d5c372a923dc7"
+    },
+    {
+      "workspace_id": 1,
+      "seq": 12,
+      "section_id": 2,
+      "client_ts": null,
+      "server_ts": "2026-11-20T14:00:50.000000Z",
+      "type": "tutor_question",
+      "payload": {
+        "message_id": 1,
+        "question": "what does len() do? café   \u001f"
+      },
+      "prev_hash": "839a65187b0c29fc3f0331f4086e9d323f2545ed164f8aeae17d5c372a923dc7",
+      "hash": "dc501889140ca741b5d5dc6e6654ac4992fc999570b1c3307e6b7c8f72cfc4c2"
+    },
+    {
+      "workspace_id": 1,
+      "seq": 13,
+      "section_id": 2,
+      "client_ts": null,
+      "server_ts": "2026-11-20T14:00:51.000000Z",
+      "type": "tutor_answer",
+      "payload": {
+        "message_id": 1,
+        "status": "answered",
+        "answer": "len(xs) counts the items in xs [S1]",
+        "citations": [
+          {
+            "source": "S1",
+            "material_id": 1,
+            "filename": "lecture-3.pdf",
+            "page": 4,
+            "chunk_id": 9
+          }
+        ],
+        "code_lines_removed": 0
+      },
+      "prev_hash": "dc501889140ca741b5d5dc6e6654ac4992fc999570b1c3307e6b7c8f72cfc4c2",
+      "hash": "83effd37c320e517cae01376c5b154a94391471a193f8c69486acbf7e6a548aa"
+    }
+  ],
+  "event_count": 13,
+  "chain_head": "83effd37c320e517cae01376c5b154a94391471a193f8c69486acbf7e6a548aa",
+  "final_files": {
+    "main.py": "n = int(input())\nprint(n * 2)\n",
+    "stats.py": "def mean(xs):\n\treturn sum(xs) / len(xs)  # \"quotes\" \\ backslash 🎉\n"
+  },
+  "replay_ok": true,
+  "replay_error": null,
+  "summary": {
+    "total": {
+      "active_seconds": 23,
+      "runs": 1,
+      "test_runs": 0,
+      "pastes": 1,
+      "paste_chars": 67,
+      "ai_questions": 1,
+      "material_views": 0
+    },
+    "sections": [
+      {
+        "section_id": 1,
+        "active_seconds": 13,
+        "runs": 1,
+        "test_runs": 0,
+        "pastes": 0,
+        "paste_chars": 0,
+        "ai_questions": 0,
+        "material_views": 0
+      },
+      {
+        "section_id": 2,
+        "active_seconds": 10,
+        "runs": 0,
+        "test_runs": 0,
+        "pastes": 1,
+        "paste_chars": 67,
+        "ai_questions": 1,
+        "material_views": 0
+      }
+    ]
+  },
+  "note": "A replay is evidence of how the code was written, not proof. It shows facts; people judge.",
+  "key_id": "0bfbe028edaa4a43",
+  "signature": "I5/5uhQAD3b6UQspCtxqqnXddckI8T2AltsrmVWj+hXZhh90DiGbi4WK6IPSgBT++UmEnLHJxVx4JfE5uq8BAQ=="
+}

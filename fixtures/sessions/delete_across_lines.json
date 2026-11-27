@@ -1,0 +1,11 @@
+{
+  "name": "deletions that span several lines, and CRLF line endings",
+  "events": [
+    {"seq": 1, "type": "workspace_created", "payload": {"files": {"main.py": "line one\nline two\nline three\nline four\n", "crlf.py": "a\r\nb\r\n"}}},
+    {"seq": 2, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 5, "length": 18, "text": ""}]}},
+    {"seq": 3, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 10, "length": 1, "text": " "}]}},
+    {"seq": 4, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 0, "length": 11, "text": ""}]}},
+    {"seq": 5, "type": "edit", "payload": {"file": "crlf.py", "changes": [{"offset": 1, "length": 2, "text": ""}]}}
+  ],
+  "expected_files": {"main.py": "line four\n", "crlf.py": "ab\r\n"}
+}

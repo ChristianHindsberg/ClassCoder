@@ -1,0 +1,19 @@
+{
+  "name": "file_create, file_rename, file_delete and re-creating a deleted name",
+  "events": [
+    {"seq": 1, "type": "workspace_created", "payload": {"files": {"main.py": "import helpers\n"}}},
+    {"seq": 2, "type": "file_create", "payload": {"file": "helpers.py", "content": ""}},
+    {"seq": 3, "type": "edit", "payload": {"file": "helpers.py", "changes": [{"offset": 0, "length": 0, "text": "def greet(name):\n    return \"Hi \" + name\n"}]}},
+    {"seq": 4, "type": "file_create", "payload": {"file": "notes.txt", "content": "scratch\n"}},
+    {"seq": 5, "type": "file_rename", "payload": {"file": "helpers.py", "new_name": "greetings.py"}},
+    {"seq": 6, "type": "edit", "payload": {"file": "main.py", "changes": [{"offset": 7, "length": 7, "text": "greetings"}]}},
+    {"seq": 7, "type": "file_delete", "payload": {"file": "notes.txt"}},
+    {"seq": 8, "type": "edit", "payload": {"file": "greetings.py", "changes": [{"offset": 41, "length": 0, "text": "print(greet(\"Ada\"))\n"}]}},
+    {"seq": 9, "type": "file_create", "payload": {"file": "notes.txt", "content": "v2\n"}}
+  ],
+  "expected_files": {
+    "main.py": "import greetings\n",
+    "greetings.py": "def greet(name):\n    return \"Hi \" + name\nprint(greet(\"Ada\"))\n",
+    "notes.txt": "v2\n"
+  }
+}
